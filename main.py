@@ -30,8 +30,11 @@ os.environ["HTTP_PROXY"] = "http://proxy.server:3128"
 class PythonAnywhereSession(AiohttpSession):
     async def create_session(self) -> aiohttp.ClientSession:
         if self._session is None or self._session.closed:
+            # force_close=True закрывает соединение после каждого запроса,
+            # чтобы прокси PythonAnywhere не отдавал 503 на старых keep-alive сокетах
+            connector = aiohttp.TCPConnector(force_close=True)
             self._session = aiohttp.ClientSession(
-                connector=self._connector_type(**self._connector_init),
+                connector=connector,
                 trust_env=True,
             )
         return self._session
