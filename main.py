@@ -30,11 +30,8 @@ os.environ["HTTP_PROXY"] = "http://proxy.server:3128"
 class PythonAnywhereSession(AiohttpSession):
     async def create_session(self) -> aiohttp.ClientSession:
         if self._session is None or self._session.closed:
-            # trust_env=True заставляет aiohttp использовать HTTPS_PROXY нативно, без aiohttp-socks
             self._session = aiohttp.ClientSession(
                 connector=self._connector_type(**self._connector_init),
-                json_dumps=self._json_dumps,
-                json_loads=self._json_loads,
                 trust_env=True,
             )
         return self._session
