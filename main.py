@@ -2,6 +2,7 @@ import asyncio
 import os
 
 from aiogram import Bot, Dispatcher, F
+from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.filters import Command, CommandStart
 from aiogram.filters.callback_data import CallbackData
 from aiogram.types import (
@@ -15,7 +16,10 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-bot = Bot(token=os.getenv("TOKEN"))
+PROXY_URL = os.getenv("PROXY_URL")
+
+session = AiohttpSession(proxy=PROXY_URL) if PROXY_URL else None
+bot = Bot(token=os.getenv("TOKEN"), session=session)
 dp = Dispatcher()
 
 BTN_SCHEDULE = "📅 Расписание"
