@@ -18,7 +18,29 @@ load_dotenv()
 
 PROXY_URL = os.getenv("PROXY_URL")
 
-session = AiohttpSession(proxy=PROXY_URL) if PROXY_URL else None
+import os
+import aiohttp
+from aiogram import Bot
+from aiogram.client.session.aiohttp import AiohttpSession
+
+# Убедитесь, что переменная окружения прокси задана
+os.environ["HTTPS_PROXY"] = "http://proxy.server:3128"
+os.environ["HTTP_PROXY"] = "http://proxy.server:3128"
+
+class PythonAnywhereSession(AiohttpSession):
+    async def create_session(self) -> aiohttp.ClientSession:
+        if self._session is None or self._session.closed:
+            # trust_env=True заставляет aiohttp использовать HTTPS_PROXY нативно, без aiohttp-socks
+            self._session = aiohttp.ClientSession(
+                connector=self._connector_type(**self._connector_init),
+                json_dumps=self._json_dumps,
+                json_loads=self._json_loads,
+                trust_env=True,
+            )
+        return self._session
+
+session = PythonAnywhereSession()
+
 bot = Bot(token=os.getenv("TOKEN"), session=session)
 dp = Dispatcher()
 
