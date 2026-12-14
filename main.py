@@ -22,6 +22,7 @@ import os
 import aiohttp
 from aiogram import Bot
 from aiogram.client.session.aiohttp import AiohttpSession
+from aiogram.exceptions import TelegramNetworkError
 
 # Убедитесь, что переменная окружения прокси задана
 os.environ["HTTPS_PROXY"] = "http://proxy.server:3128"
@@ -30,14 +31,24 @@ os.environ["HTTP_PROXY"] = "http://proxy.server:3128"
 class PythonAnywhereSession(AiohttpSession):
     async def create_session(self) -> aiohttp.ClientSession:
         if self._session is None or self._session.closed:
-            # force_close=True закрывает соединение после каждого запроса,
-            # чтобы прокси PythonAnywhere не отдавал 503 на старых keep-alive сокетах
             connector = aiohttp.TCPConnector(force_close=True)
             self._session = aiohttp.ClientSession(
                 connector=connector,
                 trust_env=True,
             )
         return self._session
+
+    async def make_request(self, bot, method, timeout=None):
+        max_retries = 5
+        for attempt in range(max_retries):
+            try:
+                return await super().make_request(bot, method, timeout=timeout)
+            except TelegramNetworkError as e:
+                if "503" in str(e) and attempt < max_retries - 1:
+                    # Ждем от 1 до 5 секунд перед повторной попыткой
+                    await asyncio.sleep(1.5 * (attempt + 1))
+                    continue
+                raise
 
 session = PythonAnywhereSession()
 
