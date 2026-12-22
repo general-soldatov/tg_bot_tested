@@ -42,6 +42,7 @@ async def process_update(data: dict):
     finally:
         await bot.session.close()
 
+@app.get("/")
 @app.get("/health")
 def health():
     return "OK", 200
