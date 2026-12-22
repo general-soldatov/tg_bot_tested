@@ -3,12 +3,16 @@ import hmac
 import json
 import os
 
+from pathlib import Path
 from dotenv import load_dotenv
+
 from flask import Flask, abort, request
 from aiogram import Bot, Dispatcher
 from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.types import Update
 
+# Находит .env в той же папке, где лежит этот скрипт
+env_path = Path(__file__).resolve().parent / '.env'
 load_dotenv()
 
 TOKEN = os.getenv("TOKEN")
