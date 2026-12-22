@@ -12,8 +12,8 @@ from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.types import Update
 
 # Находит .env в той же папке, где лежит этот скрипт
-env_path = Path(__file__).resolve().parent / '.env'
-load_dotenv()
+# env_path = Path(__file__).resolve().parent / '.env'
+load_dotenv(Path(__file__).resolve().parent / ".env", override=True)
 
 TOKEN = os.getenv("TOKEN")
 WEBHOOK_SECRET = os.getenv("WEBHOOK_SECRET")
